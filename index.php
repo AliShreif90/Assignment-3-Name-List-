@@ -1,17 +1,16 @@
 <?php
 // index.php
 
-// 1. Start with an empty string to show in the textarea
+// 1. Starting with an empty string to show in the textarea, creating a variable $output and setting it to an empty string. 
 $output = "";
 
-// 2. Check if the form was submitted
+// 2. Checking if the form was submitted using a POST request.
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    // 3. Load the code that handles adding / clearing names
+    // 3. Loading the code that handles adding / clearing names using require_once
     require_once 'processNames.php';
 
-    // 4. Run the function in processNames.php
-    //    It returns the string that should go into the textarea
+    // 4. Running the function in processNames.php. It returns the string that should go into the textarea
     $output = addClearNames();
 }
 ?>
@@ -55,3 +54,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </form>
 </body>
 </html>
+
