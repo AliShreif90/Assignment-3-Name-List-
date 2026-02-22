@@ -1,0 +1,127 @@
+1- Purpose of separating index.php and processNames.php
+
+In concept, index.php handles the form and display (HTML), whereas processNames.php handles the logic (format, add, clear, sort).
+
+In index.php:
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    require_once 'processNames.php';   // <--- brings in the logic file
+    $output = addClearNames();         // <--- calls the logic function
+}
+In processNames.php
+function addClearNames() {             // <--- contains all processing logic
+    ...
+}
+
+Hence, index.php just tell us to call the function if the form was submitted, while all the real workprocessNam is in processNames.php.
+
+In summary, this is the separation of concerns. It will be easier to read and to test the function. 
+
+2- How $_SERVER["REQUEST_METHOD"] decides when to process the form?
+
+Names are processed only when the form is submitted (request is a POST) (form submitted). When the page first loads (GET), we skip the logic.
+
+Where in the code:
+
+In index.php:
+
+$output = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {  // <--- check the method
+    require_once 'processNames.php';
+    $output = addClearNames();               // <--- run processing only on POST
+}
+
+The form is defined with method="post". Thus, submits become POST requests:
+
+<form method="post" action="index.php">      <!-- <--- makes it a POST -->
+
+It happens in the following way: First time you open the page → method is "GET" → the if block is skipped. When you click Add Name or Clear Names
+→ method is "POST" → addClearNames() is called.
+
+3- How explode converts strings to arrays & why that’s useful here
+
+Explod is used in two ways:
+
+-Split full name "First Last"
+
+Where:
+
+$fullName = trim($_POST['fullname']);                
+$parts = explode(" ", $fullName, 2);   // <--- explode is found here
+$first = $parts[0];
+$last  = $parts[1];
+
+What it does:
+
+explode(" ", $fullName, 2) takes a string like "zeb zebra"
+and returns an array: ["zeb", "zebra"]. Then we pick out $first and $last to fix capitalization and reformat.
+
+-Split textarea content into individual names
+
+Where:
+
+$namesArray = [];
+if ($currentList !== "") {
+    $namesArray = explode("\n", $currentList);   // <--- explode here
+}
+
+What it does: $currentList is one big string like:
+Adams, Amy
+Shaper, Scott
+
+explode("\n", $currentList) converts that into an array:
+
+["Adams, Amy", "Shaper, Scott"]
+
+It's useful here since once we have an array of names we can: Add a new name: $namesArray[] = $formatted and Sort them: sort($namesArray);
+
+In other words, working with arrays makes adding/sorting easy; explode gets us from “one big string” to “array of names.”
+
+4- Role of implode for formatting the textarea output
+
+Where:
+$result = implode("\n", $namesArray);  // <--- implode
+return $result;
+
+Implode("\n", $namesArray) converts an array like: ["Adams, Amy", "Shaper, Scott", "Zebra, Zeb"] into a single string:
+
+Adams, Amy
+Shaper, Scott
+Zebra, Zeb
+
+(with \n between each item). That string ($result) is returned to index.php, which puts it inside the <textarea>:
+
+<textarea ...><?php echo $output; ?></textarea>  <!-- $output is $result -->
+
+Why doesit matter? The textarea needs one string, not an array. Newline characters (\n) make each name appear on its own line, as required in
+the assignment. Implode is the final step of the process that prepares the array for display.
+
+5️- How processNames.php knows whether to add or clear? This uses the button names and checks them in $_POST.
+
+Buttons in index.php
+
+<button type="submit" name="add">Add Name</button>     <!-- name="add" -->
+<button type="submit" name="clear">Clear Names</button> <!-- name="clear" -->
+
+Therefore, when the form is submitted: If we click Add Name → $_POST['add'] exists and if you click Clear Names → $_POST['clear'] exists.
+
+We can find decision logic in processNames.php here:
+
+$currentList = isset($_POST['namelist']) ? trim($_POST['namelist']) : "";
+
+if (isset($_POST['clear'])) {          // <--- check if Clear was clicked
+    return "";                         //     yes → clear everything
+}
+// if we get here, Clear wasn't clicked, so we ADD a name:
+$fullName = trim($_POST['fullname']);  // <--- start add-name logic
+...
+
+How does it work?
+
+- isset($_POST['clear']): If the Clear button was used, this is true. The function immediately return "", which empties the textarea.
+
+- If $_POST['clear'] is not set: The only other submit button is Add Name. As a result, we go on to read $_POST['fullname'], format it,
+add it to $namesArray, sort, and return the new list.
+
+In summary, the combination of: button name="add" / name="clear" in index.php, and if (isset($_POST['clear'])) { ... } in processNames.php
+is how the script decides whether to add or clear.
