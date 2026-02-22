@@ -1,8 +1,17 @@
 <?php
+// index.php
+
+// 1. Start with an empty string to show in the textarea
 $output = "";
 
+// 2. Check if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // 3. Load the code that handles adding / clearing names
     require_once 'processNames.php';
+
+    // 4. Run the function in processNames.php
+    //    It returns the string that should go into the textarea
     $output = addClearNames();
 }
 ?>
@@ -12,31 +21,37 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <title>Add Names</title>
 
-    <!-- Optional: Bootstrap CDN just to look like the screenshot -->
+    <!-- Optional: just to make it look like the screenshot -->
     <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 </head>
 <body class="p-4">
-<div class="container">
-    <h1 class="mb-3">Add Names</h1>
+    <h1>Add Names</h1>
 
-    <form method="post" action="">
-        <div class="mb-3">
-            <button type="submit" name="add" class="btn btn-primary me-2">Add Name</button>
-            <button type="submit" name="clear" class="btn btn-primary">Clear Names</button>
-        </div>
+    <!-- 5. The form that sends data back to THIS page -->
+    <form method="post" action="index.php">
 
+        <!-- 6. Text box where the user types First Last -->
         <div class="mb-3">
             <label for="fullname" class="form-label">Enter Name</label>
-            <input type="text" class="form-control" id="fullname" name="fullname">
+            <input type="text" id="fullname" name="fullname"
+                   class="form-control" placeholder="First Last">
         </div>
 
-        <div class="mb-3">
+        <!-- 7. The two submit buttons -->
+        <button type="submit" name="add"   class="btn btn-primary me-2">Add Name</button>
+        <button type="submit" name="clear" class="btn btn-primary">Clear Names</button>
+
+        <!-- 8. Textarea that shows the list of names -->
+        <div class="mt-3">
             <label for="namelist" class="form-label">List of Names</label>
-            <textarea style="height: 500px;" class="form-control"
-                      id="namelist" name="namelist"><?php echo $output ?></textarea>
+
+            <!-- This is EXACTLY what the assignment mentions -->
+            <textarea style="height: 500px;"
+                      class="form-control"
+                      id="namelist"
+                      name="namelist"><?php echo $output; ?></textarea>
         </div>
     </form>
-</div>
 </body>
 </html>
